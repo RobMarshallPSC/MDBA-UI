@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>MDBA Stats | MDBA Dashboard</title>
+    <link rel="stylesheet" href="mdba-common.css">
+</head>
+<body>
+    <header>
+        <div class="brand">MDBA Dashboard</div>
+        <nav id="nav" aria-label="Main navigation"></nav>
+        <select id="theme" class="theme" aria-label="Theme">
+            <option value="system">Theme: System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+            <option value="sand">Sand</option>
+            <option value="terminal">Terminal</option>
+            <option value="contrast">High contrast</option>
+        </select>
+    </header>
+
+    <div class="shell">
+        <div class="page-head">
+            <div>
+                <h1>MDBA Stats</h1>
+                <p>Review current MDBA operational statistics.</p>
+            </div>
+            <div class="actions">
+                <button id="refresh" class="btn" type="button">Refresh</button>
+            </div>
+        </div>
+
+        <section class="panel">
+            <div class="toolbar">
+                <input
+                    id="q"
+                    class="grow"
+                    type="search"
+                    placeholder="Filter returned records"
+                    aria-label="Filter returned records"
+                >
+                <span id="count" class="badge">0 records</span>
+            </div>
+            <div id="content"></div>
+        </section>
+    </div>
+
+    <script src="mdba-common.js"></script>
+    <script>
+        (function () {
+            "use strict";
+
+            MDBA.init("MDBA Stats");
+
+            var host = document.getElementById("content");
+            var search = document.getElementById("q");
+            var count = document.getElementById("count");
+            var allRecords = [];
+
+            function paint() {
+                var value = search.value.trim().toLowerCase();
+                var filtered = !value
+                    ? allRecords
+                    : allRecords.filter(function (record) {
+                        return JSON.stringify(record).toLowerCase().indexOf(value) >= 0;
+                    });
+
+                MDBA.renderTable(host, filtered, null);
+                count.textContent = filtered.length + " record" + (filtered.length === 1 ? "" : "s");
+            }
+
+            async function load() {
+                MDBA.state(host, "loading", "Loading MDBA stats...");
+
+                try {
+                    allRecords = MDBA.rows(await MDBA.doh("GetMDBARealStats"));
+                    paint();
+                } catch (error) {
+                    console.error("GetMDBARealStats failed.", error);
+                    MDBA.state(host, "error", error.message);
+                }
+            }
+
+            search.addEventListener("input", paint);
+            document.getElementById("refresh").addEventListener("click", load);
+            load();
+        }());
+    </script>
+</body>
+</html>

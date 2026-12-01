@@ -1,0 +1,176 @@
+@import url("mdba-base.css");
+
+.shell {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 24px 20px 40px;
+}
+
+.page-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.page-head p {
+    margin: 3px 0 0;
+    color: var(--mute);
+}
+
+.actions,
+.toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.toolbar {
+    margin-bottom: 14px;
+}
+
+.grow {
+    flex: 1 1 260px;
+}
+
+.btn,
+.field input,
+.field select,
+.field textarea,
+.toolbar input,
+.toolbar select {
+    padding: 9px 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--panel);
+    color: var(--ink);
+}
+
+.btn {
+    cursor: pointer;
+}
+
+.btn.primary-action {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--panel);
+}
+
+.badge {
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: var(--accent-bg);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+}
+
+th {
+    background: var(--accent-bg);
+    color: var(--accent);
+}
+
+.messagegrid {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 16px;
+}
+
+.list-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.list {
+    max-height: 68vh;
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+}
+
+.item {
+    display: block;
+    width: 100%;
+    min-height: 96px;
+    padding: 14px 12px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+}
+
+.item:hover,
+.item.active {
+    background: var(--accent-bg);
+}
+
+.item b {
+    display: block;
+    margin-bottom: 6px;
+}
+
+.item span {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--mute);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+}
+
+.field {
+    display: grid;
+    gap: 5px;
+    margin-bottom: 12px;
+}
+
+.field label {
+    font-weight: 600;
+}
+
+#rpMessage {
+    min-height: 500px;
+    resize: vertical;
+}
+
+@media (max-width: 1000px) {
+    .messagegrid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .shell {
+        padding: 16px 12px 32px;
+    }
+
+    .page-head,
+    .list-toolbar {
+        display: grid;
+        grid-template-columns: 1fr;
+    }
+}

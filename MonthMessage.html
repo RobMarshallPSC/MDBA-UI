@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Monthly Message | MDBA Dashboard</title>
+    <link rel="stylesheet" href="mdba-common.css">
+</head>
+<body>
+    <header>
+        <div class="brand">MDBA Dashboard</div>
+        <nav id="nav" aria-label="Main navigation"></nav>
+        <select id="theme" class="theme" aria-label="Theme">
+            <option value="system">Theme: System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+            <option value="sand">Sand</option>
+            <option value="terminal">Terminal</option>
+            <option value="contrast">High contrast</option>
+        </select>
+    </header>
+
+    <div class="shell">
+        <div class="page-head">
+            <div>
+                <h1>Monthly Message</h1>
+                <p>Create and maintain monthly report messages.</p>
+            </div>
+            <div class="actions">
+                <button id="refresh" class="btn" type="button">Refresh</button>
+                <button id="new" class="btn primary-action" type="button">New message</button>
+            </div>
+        </div>
+
+        <div class="messagegrid">
+            <section class="panel">
+                <h2>Message history</h2>
+                <div class="list-toolbar">
+                    <select id="dateFilter" aria-label="Reporting month">
+                        <option value="">All reporting months</option>
+                    </select>
+                    <button id="findMessage" class="btn" type="button">Find Message</button>
+                </div>
+                <div id="list" class="list" aria-live="polite"></div>
+            </section>
+
+            <section class="panel">
+                <h2 id="mode">Message details</h2>
+                <form id="form">
+                    <div class="field">
+                        <label for="rpDate">Reporting month</label>
+                        <input id="rpDate" name="rpDate" type="date" required>
+                    </div>
+                    <div class="field">
+                        <label for="rpMessage">Message</label>
+                        <textarea id="rpMessage" name="rpMessage" required></textarea>
+                    </div>
+                    <div class="actions">
+                        <button class="btn primary-action" type="submit">Save message</button>
+                        <button id="cancel" class="btn" type="button">Cancel</button>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </div>
+
+    <script src="mdba-common.js"></script>
+    <script>
+        (function () {
+            "use strict";
+
+            MDBA.init("Monthly Message");
+
+            var list = document.getElementById("list");
+            var form = document.getElementById("form");
+            var dateInput = document.getElementById("rpDate");
+            var messageInput = document.getElementById("rpMessage");
+            var dateFilter = document.getElementById("dateFilter");
+            var mode = document.getElementById("mode");
+            var records = [];
+            var selectedIndex = null;
+
+            function plainText(value) {
+                return String(value || "")
+                    .replace(/<[^>]*>/g, " ")
+                    .replace(/\s+/g, " ")
+                    .trim();
+            }
+
+            function populateDates() {
+                dateFilter.innerHTML = '<option value="">All reporting months</option>';
+
+                records.forEach(function (record) {
+                    var option = document.createElement("option");
+                    option.value = record.rpDate || "";
+                    option.textContent = record.rpDate || "";
+                    dateFilter.appendChild(option);
+                });
+            }
+
+            function draw() {
+                var selectedDate = dateFilter.value;
+                var visible = records.filter(function (record) {
+                    return !selectedDate || String(record.rpDate || "") === selectedDate;
+                });
+
+                if (!visible.length) {
+                    MDBA.state(list, "empty", "No monthly messages match the selected month.");
+                    return;
+                }
+
+                list.innerHTML = records.map(function (record, index) {
+                    var hidden = selectedDate && String(record.rpDate || "") !== selectedDate;
+
+                    return [
+                        '<button class="item',
+                        index === selectedIndex ? " active" : "",
+                        '" type="button" data-index="',
+                        index,
+                        '"',
+                        hidden ? " hidden" : "",
+                        ">",
+                        "<b>",
+                        MDBA.esc(record.rpDate || ""),
+                        "</b>",
+                        "<span>",
+                        MDBA.esc(plainText(record.rpMessage)),
+                        "</span>",
+                        "</button>"
+                    ].join("");
+                }).join("");
+
+                list.querySelectorAll(".item").forEach(function (button) {
+                    button.addEventListener("click", function () {
+                        edit(Number(button.dataset.index));
+                    });
+                });
+            }
+
+            function edit(index) {
+                selectedIndex = index;
+                dateInput.value = records[index].rpDate || "";
+                messageInput.value = records[index].rpMessage || "";
+                mode.textContent = "Edit monthly message";
+                draw();
+            }
+
+            function fresh() {
+                selectedIndex = null;
+                dateInput.value = "";
+                messageInput.value = "";
+                mode.textContent = "Create monthly message";
+                draw();
+                dateInput.focus();
+            }
+
+            async function load() {
+                MDBA.state(list, "loading", "Loading monthly messages...");
+
+                try {
+                    records = MDBA.rows(await MDBA.doh("GetMonthMessage")).sort(function (left, right) {
+                        return String(right.rpDate || "").localeCompare(String(left.rpDate || ""));
+                    });
+                    populateDates();
+                    draw();
+
+                    if (records.length) {
+                        edit(0);
+                    }
+                } catch (error) {
+                    console.error("GetMonthMessage failed.", error);
+                    MDBA.state(list, "error", error.message);
+                }
+            }
+
+            document.getElementById("new").addEventListener("click", fresh);
+            document.getElementById("cancel").addEventListener("click", fresh);
+            document.getElementById("refresh").addEventListener("click", load);
+            document.getElementById("findMessage").addEventListener("click", draw);
+            dateFilter.addEventListener("change", draw);
+
+            form.addEventListener("submit", async function (event) {
+                event.preventDefault();
+
+                var operation = selectedIndex === null
+                    ? "CreateMonthlyMessage"
+                    : "UpdateMonthlyMessage";
+
+                try {
+                    await MDBA.doh(operation, {
+                        method: "POST",
+                        body: {
+                            rpDate: dateInput.value,
+                            rpMessage: messageInput.value
+                        }
+                    });
+                    await load();
+                } catch (error) {
+                    console.error(operation + " failed.", error);
+                    window.alert(error.message);
+                }
+            });
+
+            load();
+        }());
+    </script>
+</body>
+</html>

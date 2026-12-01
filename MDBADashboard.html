@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <title>MDBA Dashboard</title>
+        <link rel="stylesheet" href="mdba-common.css">
+    </head>
+    <body>
+        <header>
+            <div class="brand">MDBA Dashboard</div>
+            <nav id="nav" aria-label="Main navigation">
+            </nav>
+            <input
+            id="q"
+            class="search"
+            type="search"
+            placeholder="Filter links (press /)"
+            aria-label="Filter links"
+            >
+            <select id="theme" class="theme" aria-label="Theme">
+                <option value="system">Theme: System</option>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+                <option value="sand">Sand</option>
+                <option value="terminal">Terminal</option>
+                <option value="contrast">High contrast</option>
+            </select>
+        </header>
+        <div class="layout">
+            <aside>
+                <section class="panel">
+                    <h2>DBA Dashboards</h2>
+                    <a id="dbaAll" class="primary">All DBAs</a>
+                    <div id="regions" aria-live="polite" aria-busy="true">
+                    </div>
+                </section>
+                <section id="admin" class="panel admin">
+                    <h2>Admin</h2>
+                </section>
+                <section class="panel note">
+                    <p><b>NOTES:</b> This site is running on PASOE.</p>
+                </section>
+            </aside>
+            <main id="grid">
+            </main>
+        </div>
+        <script src="mdba-common.js"></script>
+        <script>
+            (function () {
+                "use strict";
+
+                MDBA.init("Home");
+
+                var baseUrl = "http://192.168.1.204/";
+                var pasoeUrl = "http://192.168.1.204:8894/";
+                var pmUrl = baseUrl + "cgi-bin/pm.cfg/";
+                var dbaDashboardUrl = baseUrl + "web/dbadashboard";
+                var dbaApiUrl = pasoeUrl + "web/api/GetActiveDBA";
+
+                var adminLinks = [
+                    ["DBA Config Admin", pmUrl + "bpdba.html"],
+                    ["Backend Config Admin", pmUrl + "configadmin.html"],
+                    ["Promonitor Backend Schema", baseUrl + "htmldict/out/pm/00-index.html"],
+                    ["Monthly Reports", "http://ntbedpasoe2dr.bedford.progress.com:8080/"]
+                ];
+
+                var groups = [
+                    ["Tool Center", false, [
+                        ["Performance Data", pmUrl + "perf.html"],
+                        ["Performance Reports", pmUrl + "perfreport.html"],
+                        ["Performance Graph Compare", pmUrl + "graphdiff.html"],
+                        ["Dbanalysis Parser", pmUrl + "dbanalreport.html"],
+                        ["Ubroker Parser", pmUrl + "ubrokerreport.html"],
+                        ["Libors Ubroker Parser", pmUrl + "ub-oneoff.r"],
+                        ["Row Count Compare", pmUrl + "comprows.html"]
+                    ]],
+                    ["MDBA: Customers", false, [
+                        ["New MDBA Customer", pmUrl + "MDBAnew.html"],
+                        ["PM Keys", pmUrl + "pm_keys.html"],
+                        ["MDBA Start Dates", pmUrl + "MDBAstart.html"],
+                        ["MDBA Renew Dates", pmUrl + "MDBArenew.html"],
+                        ["MDBA Billing Reports", pmUrl + "MDBAbilling.html?year=2026"],
+                        ["Email list for Customers", pmUrl + "MDBAemail.html"],
+                        ["Customers by Sales Rep", pmUrl + "MDBAsales.html"]
+                    ]],
+                    ["MDBA: On Call", false, [
+                        ["On Call Rotation", pmUrl + "offalerts.html"],
+                        ["On Call Rotation NA", pmUrl + "oncall-na.html"],
+                        ["Check Oncall Email", pmUrl + "checkemail.html"],
+                        ["Check SMS", pmUrl + "checksms.html"]
+                    ]],
+                    ["MDBA: Uploads", false, [
+                        ["MDBA Upload Reports", pmUrl + "MDBAuploads.html"],
+                        ["MDBA FTP Upload Status", "http://anthrax/mdba/ftp-upload-stats.html"],
+                        ["Find Missing Uploads", pmUrl + "MDBAuploadcheck.html"]
+                    ]],
+                    ["MDBA: Database Health", true, [
+                        ["Latest DB Downs", pmUrl + "dbdown.html"],
+                        ["Customer BI Size", pmUrl + "MDBAcustbisize.html"],
+                        ["Customer BI Grow", pmUrl + "MDBAbigrow.html"],
+                        ["Customer Pending Connections", pmUrl + "MDBApendconn.html"],
+                        ["MDBA DB Size List", pmUrl + "MDBAlist.html"],
+                        ["MDBA PM Configuration", pmUrl + "MDBAdbconfig.html"],
+                        ["MDBA PM Versions", pmUrl + "pmversion.html"],
+                        ["Lock Stack Underflow Check", pmUrl + "MDBAlockstack.html"],
+                        ["After Imaging Check", pmUrl + "ai.html?show=filtered"],
+                        ["Long Transactions", pmUrl + "MDBAlongtxn.html"],
+                        ["Before Image Report", pmUrl + "MDBAbisize.html"],
+                        ["Read/Write Ratio", pmUrl + "MDBArwratio.html"],
+                        ["Promonitor DB Size", pmUrl + "MDBApmsize.html"],
+                        ["QAD Recid check", pmUrl + "qadrecid.html"],
+                        ["Pro2 ReplQueue Area", pmUrl + "replarea.html"],
+                        ["Managed Pro2 Check", pmUrl + "mpro2.html"],
+                        ["MDBA Pro2 Customers", pmUrl + "pro2customer.html"],
+                        ["Index Bug Check", pmUrl + "DB64bitareas.html"]
+                    ]],
+                    ["Progress: Docs and Wikis", false, [
+                        ["OE Documentation", "https://docs.progress.com/category/openedge-archives"],
+                        ["Progress Confluence Wiki", "https://wiki.progress.com/"],
+                        ["Confluence and others", baseUrl + "confluence.html"],
+                        ["PASOE Workshop", "http://lxmarppmdb/docs/pasoe_workshop_review.html"]
+                    ]],
+                    ["Progress: Support and Tasks", false, [
+                        ["Support Case", "http://webappinternal.progress.com/serviceCloud/caseViewPrompt.action"],
+                        ["Bug DB (Jira)", "https://progresssoftware.atlassian.net/"],
+                        ["Current Jira Tasks", "http://currahee:8443/issues/?filter=17900"],
+                        ["Current Jira Tasks - Libors", "http://anthrax/mdba/jira-tasks.html"],
+                        ["Job Code Billing history", pmUrl + "MDBAjobcodedetail.html"],
+                        ["Customer Sales Ownership", pmUrl + "mdba.html"],
+                        ["Workday", "https://www.myworkday.com/progress/d/home.htmld"]
+                    ]],
+                    ["Progress: Lookup Tools", false, [
+                        ["Development Machine List", "http://dev.bedford.progress.com/cgi-bin/getmach_web"],
+                        ["Witch Databases", "http://plat-dev.bedford.progress.com/cgi-bin/wig/witchweb.w"],
+                        ["OE Message Database", "http://plat-dev/cgi-bin/wig/msg7web.w?action=search"]
+                    ]]
+                ];
+
+                function element(tagName, className, text) {
+                    var node = document.createElement(tagName);
+
+                    if (className) {
+                        node.className = className;
+                    }
+
+                    if (text != null) {
+                        node.textContent = text;
+                    }
+
+                    return node;
+                }
+
+                function link(item) {
+                    var anchor = element("a", "", item[0]);
+                    anchor.href = item[1];
+                    return anchor;
+                }
+
+                function showRegionState(cssClass, text) {
+                    var regionHost = document.getElementById("regions");
+                    var row = element("div", "region");
+                    var chips = element("div", "chips");
+
+                    regionHost.innerHTML = "";
+                    regionHost.setAttribute("aria-busy", cssClass === "loading" ? "true" : "false");
+                    row.appendChild(element("b", "", "DBA"));
+                    chips.appendChild(element("span", "state " + cssClass, text));
+                    row.appendChild(chips);
+                    regionHost.appendChild(row);
+                }
+
+                function validDbaResponse(data) {
+                    return Array.isArray(data) && data.every(function (item) {
+                        return item &&
+                            typeof item === "object" &&
+                            typeof item.location === "string" &&
+                            typeof item.dbacode === "string";
+                    });
+                }
+
+                function renderDbas(data) {
+                    var regionHost = document.getElementById("regions");
+                    var regions = {};
+
+                    data.forEach(function (item) {
+                        var location = item.location.trim().toUpperCase();
+                        var dba = item.dbacode.trim().toUpperCase();
+
+                        if (!location || !dba) {
+                            return;
+                        }
+
+                        regions[location] = regions[location] || {};
+                        regions[location][dba] = true;
+                    });
+
+                    var locations = Object.keys(regions).sort();
+
+                    if (!locations.length) {
+                        showRegionState("empty", "No DBA dashboards available");
+                        return;
+                    }
+
+                    regionHost.innerHTML = "";
+                    regionHost.setAttribute("aria-busy", "false");
+
+                    locations.forEach(function (location) {
+                        var row = element("div", "region");
+                        var chips = element("div", "chips");
+
+                        row.appendChild(element("b", "", location));
+
+                        Object.keys(regions[location]).sort().forEach(function (dba) {
+                            var anchor = element("a", "", dba);
+                            anchor.href = dbaDashboardUrl + "?dba=" + encodeURIComponent(dba);
+                            anchor.title = "Open dashboard for " + dba;
+                            chips.appendChild(anchor);
+                        });
+
+                        row.appendChild(chips);
+                        regionHost.appendChild(row);
+                    });
+                }
+
+                async function loadDbas() {
+                    showRegionState("loading", "Loading DBA dashboards");
+
+                    try {
+                        var response = await fetch(dbaApiUrl, {
+                            method: "GET",
+                            headers: { Accept: "application/json" },
+                            cache: "no-store"
+                        });
+
+                        if (!response.ok) {
+                            throw new Error("HTTP " + response.status);
+                        }
+
+                        var contentType = response.headers.get("content-type") || "";
+
+                        if (contentType.toLowerCase().indexOf("application/json") === -1) {
+                            throw new Error("Expected application/json");
+                        }
+
+                        var data = await response.json();
+
+                        if (!validDbaResponse(data)) {
+                            throw new Error("Invalid response format");
+                        }
+
+                        renderDbas(data);
+                    } catch (error) {
+                        console.error("GetActiveDBA failed.", error);
+                        showRegionState("error", "Unable to load DBA dashboards");
+                    }
+                }
+
+                document.getElementById("dbaAll").href = dbaDashboardUrl;
+
+                var admin = document.getElementById("admin");
+                adminLinks.forEach(function (item) {
+                    admin.appendChild(link(item));
+                });
+
+                var grid = document.getElementById("grid");
+                var cards = [];
+
+                groups.forEach(function (group) {
+                    var card = element("section", "card" + (group[1] ? " wide" : ""));
+                    var listNode = element("ul");
+
+                    card.appendChild(element("h2", "", group[0]));
+
+                    group[2].forEach(function (item) {
+                        var listItem = element("li");
+                        listItem.appendChild(link(item));
+                        listNode.appendChild(listItem);
+                    });
+
+                    card.appendChild(listNode);
+                    grid.appendChild(card);
+                    cards.push(card);
+                });
+
+                var noMatches = element("div", "empty", "No links match your filter.");
+                noMatches.hidden = true;
+                grid.appendChild(noMatches);
+
+                var search = document.getElementById("q");
+
+                search.addEventListener("input", function () {
+                    var value = search.value.trim().toLowerCase();
+                    var shown = 0;
+
+                    cards.forEach(function (card) {
+                        var any = false;
+
+                        card.querySelectorAll("li").forEach(function (listItem) {
+                            var matches = !value ||
+                                listItem.textContent.toLowerCase().indexOf(value) >= 0 ||
+                                card.firstChild.textContent.toLowerCase().indexOf(value) >= 0;
+
+                            listItem.hidden = !matches;
+                            any = any || matches;
+                        });
+
+                        card.hidden = !any;
+
+                        if (any) {
+                            shown += 1;
+                        }
+                    });
+
+                    noMatches.hidden = shown > 0;
+                });
+
+                document.addEventListener("keydown", function (event) {
+                    if (event.key === "/" && document.activeElement !== search) {
+                        event.preventDefault();
+                        search.focus();
+                    }
+                });
+
+                loadDbas();
+            }());
+        </script>
+    </body>
+</html>

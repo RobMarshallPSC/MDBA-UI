@@ -1,0 +1,373 @@
+:root {
+    --bg: #f3f6f7;
+    --panel: #ffffff;
+    --ink: #16222c;
+    --mute: #5a6b78;
+    --line: #d9e1e6;
+    --accent: #0b6e8a;
+    --accent-bg: #e3f1f5;
+    --note: #fff5d6;
+    --note-ink: #6b4e00;
+    --bar: #102a38;
+    --bar-ink: #eaf3f7;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+        --bg: #0f1a21;
+        --panel: #16252f;
+        --ink: #e6eef2;
+        --mute: #92a5b1;
+        --line: #27404e;
+        --accent: #5cc3de;
+        --accent-bg: #17394a;
+        --note: #3a3010;
+        --note-ink: #f0d98a;
+        --bar: #081217;
+        --bar-ink: #eaf3f7;
+    }
+}
+
+:root[data-theme="dark"] {
+    --bg: #0f1a21;
+    --panel: #16252f;
+    --ink: #e6eef2;
+    --mute: #92a5b1;
+    --line: #27404e;
+    --accent: #5cc3de;
+    --accent-bg: #17394a;
+    --note: #3a3010;
+    --note-ink: #f0d98a;
+    --bar: #081217;
+    --bar-ink: #eaf3f7;
+}
+
+:root[data-theme="sand"] {
+    --bg: #efe8d9;
+    --panel: #faf6ee;
+    --ink: #2b2518;
+    --mute: #74674c;
+    --line: #dcd0b8;
+    --accent: #2f6b3a;
+    --accent-bg: #e2ecd9;
+    --note: #f6e7b8;
+    --note-ink: #5e4400;
+    --bar: #3a2f1c;
+    --bar-ink: #f6eddb;
+}
+
+:root[data-theme="terminal"] {
+    --bg: #0a0f0a;
+    --panel: #101a10;
+    --ink: #c9f2c9;
+    --mute: #6fa56f;
+    --line: #1f3a1f;
+    --accent: #3ddc5a;
+    --accent-bg: #14301a;
+    --note: #2a2a0a;
+    --note-ink: #e6e27a;
+    --bar: #000000;
+    --bar-ink: #3ddc5a;
+}
+
+:root[data-theme="contrast"] {
+    --bg: #ffffff;
+    --panel: #ffffff;
+    --ink: #000000;
+    --mute: #333333;
+    --line: #000000;
+    --accent: #0000c8;
+    --accent-bg: #e6e6ff;
+    --note: #ffef9a;
+    --note-ink: #000000;
+    --bar: #000000;
+    --bar-ink: #ffffff;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.5 "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+header {
+    position: sticky;
+    top: 0;
+    z-index: 9;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 10px 20px;
+    background: var(--bar);
+    color: var(--bar-ink);
+}
+
+.brand {
+    font-size: 17px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+nav {
+    display: flex;
+    flex: 1;
+    gap: 2px;
+    overflow-x: auto;
+}
+
+nav a {
+    padding: 7px 12px;
+    border-radius: 6px;
+    white-space: nowrap;
+    font-size: 14px;
+    opacity: 0.85;
+}
+
+nav a:hover,
+nav a.active {
+    background: rgba(255, 255, 255, 0.12);
+    opacity: 1;
+}
+
+.search,
+.theme {
+    padding: 8px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.10);
+    color: var(--bar-ink);
+}
+
+.search {
+    width: 240px;
+}
+
+.theme option {
+    background: var(--panel);
+    color: var(--ink);
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 24px;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 24px 20px 40px;
+}
+
+aside {
+    position: sticky;
+    top: 76px;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.panel,
+.card {
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--panel);
+}
+
+h1 {
+    margin: 0;
+    font-size: 22px;
+}
+
+h2 {
+    margin: 0 0 10px;
+    font-size: 15px;
+}
+
+.primary {
+    display: block;
+    margin-bottom: 12px;
+    padding: 9px 12px;
+    border-radius: 6px;
+    background: var(--accent);
+    color: var(--panel);
+    font-weight: 600;
+    text-align: center;
+}
+
+.region {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 8px;
+    padding: 8px 0;
+    border-top: 1px solid var(--line);
+}
+
+.region b {
+    padding-top: 4px;
+    color: var(--mute);
+    font-size: 13px;
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.chips a,
+.state {
+    padding: 4px 8px;
+    border-radius: 5px;
+    background: var(--accent-bg);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.state {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.state.empty,
+.state.error,
+.note {
+    background: var(--note);
+    color: var(--note-ink);
+}
+
+.state.loading::before {
+    width: 10px;
+    height: 10px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    content: "";
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.note {
+    border: 0;
+    font-size: 13px;
+}
+
+.note p {
+    margin: 0;
+}
+
+.admin a {
+    display: block;
+    padding: 5px 0;
+}
+
+main#grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    align-content: start;
+    gap: 16px;
+}
+
+.card h2 {
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--accent);
+}
+
+.card.wide {
+    grid-column: span 2;
+}
+
+.card.wide ul {
+    columns: 2;
+}
+
+.card ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.card li {
+    padding: 4px 0;
+}
+
+.empty {
+    grid-column: 1 / -1;
+    padding: 24px;
+    color: var(--mute);
+    text-align: center;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 1000px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+
+    aside {
+        position: static;
+    }
+}
+
+@media (max-width: 640px) {
+    header {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px 12px;
+    }
+
+    nav {
+        order: 3;
+        flex-basis: 100%;
+    }
+
+    .search {
+        flex: 1;
+        width: auto;
+    }
+
+    .layout {
+        padding: 16px 12px 32px;
+    }
+
+    .card.wide {
+        grid-column: auto;
+    }
+
+    .card.wide ul {
+        columns: 1;
+    }
+}
